@@ -43,8 +43,9 @@ button{cursor:pointer}
 /* earnings hero — highest visual priority */
 .hero{background:var(--hero);color:var(--hero-ink);border-radius:22px;padding:26px 24px 22px;margin:18px 0 14px;
   box-shadow:var(--shadow);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;
-  background:radial-gradient(circle,rgba(232,184,75,.16),transparent 68%);pointer-events:none}
+.hero::after{content:"";position:absolute;right:-110px;top:-130px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,184,75,.13),transparent 68%);pointer-events:none;z-index:0}
+.hero>*{position:relative;z-index:1}
 .hero-label{font-size:12px;letter-spacing:.22em;color:var(--hero-muted)}
 .hero-money{font-size:clamp(52px,11vw,88px);line-height:1.05;font-weight:800;color:var(--gold-bright);
   letter-spacing:-.01em;margin:2px 0 4px;font-variant-numeric:tabular-nums}
@@ -163,7 +164,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
 /* ===== responsive: 手机网页端 / 平板 / 电脑网页端 ===== */
 .topnav{display:none}
+html,body{max-width:100%;overflow-x:clip}
 img,table{max-width:100%}
+th,td{overflow-wrap:anywhere}
 .hero-money{overflow-wrap:anywhere}
 @media(hover:hover){
   .btn:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
@@ -224,8 +227,11 @@ img,table{max-width:100%}
   .plat-seg{grid-area:plat;display:flex}
   .plat-seg button{flex:1;min-height:42px}
   .hero{padding:20px 18px 16px;margin:14px 0 12px;border-radius:20px}
+  .hero::after{right:-120px;top:-120px;width:200px;height:200px;
+    background:radial-gradient(circle,rgba(232,184,75,.09),transparent 68%)}
+  .hero-label,.hero-sub{overflow-wrap:break-word}
   .hero-money{font-size:clamp(44px,13vw,64px)}
-  .hero-money.is-empty{font-size:clamp(30px,8.5vw,40px)}
+  .hero-money.is-empty{font-size:clamp(30px,8.5vw,40px);white-space:normal}
   .hero-grid{gap:12px 10px;margin-top:16px;padding-top:14px}
   .hero-stat b{font-size:20px}
   .section-title{font-size:18px;margin:18px 0 8px}

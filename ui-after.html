@@ -314,6 +314,51 @@ th,td{overflow-wrap:anywhere}
   .hero-grid,.statgrid{grid-template-columns:repeat(2,1fr)}
   .bottomnav button{font-size:12px}
 }
+
+/* ---- v2.3 liquid glass ---- */
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(560px 380px at 88% -4%,rgba(232,184,75,.20),transparent 62%),
+    radial-gradient(520px 420px at -8% 30%,rgba(120,140,165,.20),transparent 62%),
+    radial-gradient(460px 360px at 70% 96%,rgba(201,150,46,.10),transparent 62%);
+  animation:ambientDrift 18s ease-in-out infinite alternate}
+@keyframes ambientDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2.5%,2%,0) scale(1.06)}}
+.topbar{background:color-mix(in srgb,var(--surface) 58%,transparent);
+  backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);
+  border-bottom:1px solid color-mix(in srgb,#fff 55%,transparent);
+  box-shadow:0 10px 30px rgba(32,36,42,.08),inset 0 1px 0 rgba(255,255,255,.6)}
+.card,.item,.stat,.empty{
+  background:color-mix(in srgb,var(--surface) 68%,transparent);
+  backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+  border:1px solid color-mix(in srgb,#fff 60%,transparent);
+  box-shadow:0 12px 32px rgba(32,36,42,.09),inset 0 1px 0 rgba(255,255,255,.65)}
+.hero{
+  background:
+    radial-gradient(420px 240px at var(--mx,78%) var(--my,8%),rgba(255,226,160,.20),transparent 60%),
+    linear-gradient(150deg,rgba(46,41,33,.94),rgba(17,15,12,.97) 58%,rgba(28,24,18,.95));
+  border:1px solid rgba(232,184,75,.30);
+  backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:0 24px 50px rgba(20,18,14,.32),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(232,184,75,.16);
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.hero-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.seg,.topnav button,.gear,.pipe span{
+  background:color-mix(in srgb,var(--surface) 62%,transparent);
+  backdrop-filter:blur(14px) saturate(1.7);-webkit-backdrop-filter:blur(14px) saturate(1.7);
+  border:1px solid color-mix(in srgb,#fff 58%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(32,36,42,.07)}
+.topnav button.on{background:linear-gradient(150deg,rgba(46,41,33,.94),rgba(20,18,15,.96));
+  border-color:rgba(232,184,75,.4);box-shadow:0 10px 24px rgba(20,18,14,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+.sheet{background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);
+  border-top:1px solid rgba(255,255,255,.6);box-shadow:0 -18px 50px rgba(32,36,42,.22)}
+.toast{backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+  box-shadow:0 14px 34px rgba(20,18,14,.28),inset 0 1px 0 rgba(255,255,255,.3)}
+@media(prefers-reduced-transparency:reduce){
+  .topbar,.card,.item,.stat,.empty,.seg,.topnav button,.gear,.sheet{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
+  body::before{display:none}
+}
 </style>
 </head>
 <body>
@@ -709,7 +754,26 @@ function countUp(){
   });
 }
 var _render=render; render=function(){ _render(); countUp(); };
-applyTheme(); render(); toast("备份已导入");
+applyTheme(); render();
+/* liquid glass hero: specular light + gentle tilt follows touch */
+(function(){
+  var hero=document.getElementById("hero"); if(!hero) return;
+  function move(e){
+    if(document.documentElement.classList.contains("no-motion")) return;
+    var r=hero.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+    hero.style.setProperty("--mx",(x*100)+"%");
+    hero.style.setProperty("--my",(y*100)+"%");
+    hero.style.setProperty("--ry",((x-.5)*5)+"deg");
+    hero.style.setProperty("--rx",((.5-y)*4)+"deg");
+  }
+  function leave(){ hero.style.setProperty("--rx","0deg"); hero.style.setProperty("--ry","0deg"); }
+  hero.addEventListener("pointermove",move);
+  hero.addEventListener("pointerdown",move);
+  hero.addEventListener("pointerleave",leave);
+  hero.addEventListener("pointerup",leave);
+})();
+ toast("备份已导入");
     }catch(e){ toast("导入失败：这不是工作台备份文件"); }
   };
   r.readAsText(f); ev.target.value="";

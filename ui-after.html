@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>世界最强工作台</title>
+<style>
+:root{
+  --bg:#e4e7ea; --surface:#f5f6f7; --surface2:#d6dade; --ink:#20242a; --muted:#525a63;
+  --line:#c6cbd0; --accent:#3d3830; --accent-ink:#fdfcfa; --gold:#c9962e; --gold-bright:#e8b84b;
+  --hero:#211d17; --hero-ink:#f3ead8; --hero-muted:#a99c84; --ok:#4c7a52; --warn:#b06a2c; --danger:#9c3828;
+  --radius:16px; --shadow:0 1px 2px rgba(38,34,29,.05),0 8px 24px rgba(38,34,29,.05);
+}
+[data-theme="dark"]{
+  --bg:#171512; --surface:#211e1a; --surface2:#2a2621; --ink:#ece5d8; --muted:#a39a89;
+  --line:#38322a; --accent:#ece5d8; --accent-ink:#211e1a; --hero:#100e0b; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.serif{font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;letter-spacing:.02em;margin-right:auto}
+.brand small{display:block;font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.14em}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 16px;min-height:38px;border-radius:999px;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.seg.small button{padding:5px 11px;min-height:36px;font-size:13px;font-weight:500}
+
+/* earnings hero — highest visual priority */
+.hero{background:var(--hero);color:var(--hero-ink);border-radius:26px;padding:26px 24px 22px;margin:18px 0 14px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-110px;top:-130px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,184,75,.13),transparent 68%);pointer-events:none;z-index:0}
+.hero>*{position:relative;z-index:1}
+.hero-label{font-size:12px;letter-spacing:.22em;color:var(--hero-muted)}
+.hero-money{font-size:clamp(52px,11vw,88px);line-height:1.05;font-weight:800;color:var(--gold-bright);
+  letter-spacing:-.01em;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.hero-money .yuan{font-size:.42em;font-weight:700;margin-right:2px}
+.hero-money.is-empty{font-size:clamp(34px,7vw,52px);color:var(--hero-muted);font-weight:700}
+.hero-sub{color:var(--hero-muted);font-size:13px}
+.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;
+  border-top:1px solid rgba(243,234,216,.14);padding-top:16px;position:relative;z-index:1}
+.hero-stat b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.hero-stat span{font-size:12px;color:var(--hero-muted)}
+@media(max-width:640px){.hero-grid{grid-template-columns:repeat(2,1fr)}.hero{padding:22px 18px 18px}}
+
+/* layout */
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.grid.two{grid-template-columns:1.55fr 1fr;align-items:start}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:18px}
+.card .desc{color:var(--muted);font-size:13px;margin:0 0 14px}
+.section-title{font-size:19px;margin:22px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.section-title small{color:var(--muted);font-size:12px;font-weight:400}
+
+/* forms */
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+label.f>span i{font-style:normal;color:var(--muted);font-weight:400}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{
+  width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:96px;resize:vertical;line-height:1.65}
+textarea.body{min-height:220px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:640px){.frow3{grid-template-columns:1fr 1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);
+  background:var(--surface);border-radius:999px;padding:9px 18px;min-height:42px;font-weight:600;text-decoration:none}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.btn.small{padding:8px 14px;min-height:44px;font-size:13px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* pipeline */
+.pipe{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.pipe span{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:var(--surface)}
+.pipe span b{color:var(--ink);font-variant-numeric:tabular-nums}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.item-top{display:flex;gap:8px;align-items:flex-start}
+.item h3{margin:0;font-size:16px;line-height:1.45;flex:1}
+.tag{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;border-radius:999px;padding:3px 10px;
+  background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.tag.pub{background:color-mix(in srgb,var(--ok) 14%,var(--surface));color:var(--ok);border-color:transparent}
+.tag.rev{background:color-mix(in srgb,var(--gold) 16%,var(--surface));color:var(--warn);border-color:transparent}
+.item-meta{color:var(--muted);font-size:13px;margin-top:5px;display:flex;gap:14px;flex-wrap:wrap}
+.item-meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.item-meta .money{color:var(--gold);font-weight:700}
+.empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:34px 20px;text-align:center;color:var(--muted);background:var(--surface)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+
+/* checklist toggle buttons */
+.check{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;margin-bottom:8px}
+.check .box{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--muted);
+  display:grid;place-items:center;font-size:14px;color:transparent}
+.check.done .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.check.done .txt{color:var(--muted);text-decoration:line-through}
+
+/* review */
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:640px){.statgrid{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat b.money{color:var(--gold)}
+.stat span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.05em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.rule{padding:11px 0;border-bottom:1px solid var(--line)}
+.rule:last-child{border-bottom:0}
+.rule b{display:block}
+.rule span{color:var(--muted);font-size:13.5px}
+.handbook h3{margin:18px 0 6px;font-size:16px}
+.handbook h3:first-child{margin-top:0}
+.handbook p,.handbook li{color:color-mix(in srgb,var(--ink) 86%,var(--muted));font-size:14px}
+.handbook ul{margin:6px 0;padding-left:20px}
+.note{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--ink)}
+
+/* bottom nav */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;
+  padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.bottomnav-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.bottomnav button{border:0;background:transparent;border-radius:12px;padding:8px 2px;min-height:48px;
+  color:var(--muted);font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.bottomnav button .ic{font-size:18px;line-height:1}
+.bottomnav button.on{color:var(--ink);background:var(--surface2)}
+
+/* editor sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(20,17,12,.5);z-index:50;display:none}
+.sheet-bg.open{display:block}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:51;background:var(--bg);border-radius:22px 22px 0 0;
+  max-height:92dvh;overflow:auto;padding:20px 16px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:none}
+.sheet.open{display:block}
+.sheet-in{max-width:760px;margin:0 auto}
+.sheet h2{margin:0 40px 2px 0;font-size:20px}
+.sheet .close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line);background:var(--surface);font-size:17px}
+@media(min-width:900px){.sheet{inset:4dvh auto auto 50%;transform:translateX(-50%);width:min(820px,94vw);border-radius:22px;max-height:92dvh}}
+.toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(16px);background:var(--accent);color:var(--accent-ink);
+  padding:11px 20px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* ---- v2.0 motion & polish ---- */
+.crown-svg{width:22px;height:22px;color:var(--gold);vertical-align:-4px}
+.gear svg{width:22px;height:22px;display:block;margin:auto}
+.topbar{backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.hero-stat{background:rgba(255,255,255,.045);border:1px solid rgba(232,184,75,.16);
+  border-radius:14px;padding:10px 12px;backdrop-filter:blur(6px)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--gold);outline-offset:2px}
+.seg button{min-height:44px}
+.crown{color:var(--gold);font-size:19px}
+.gear{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);
+  font-size:19px;color:var(--muted);cursor:pointer;transition:transform .45s cubic-bezier(.16,1,.3,1),color .2s;flex:none}
+.gear:active{transform:rotate(90deg) scale(.92);color:var(--gold)}
+.topnav{display:flex!important;gap:6px;padding-top:2px;padding-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav button{border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:8px 16px;min-height:48px;color:var(--muted);font-weight:600;white-space:nowrap;cursor:pointer;
+  transition:all .3s cubic-bezier(.16,1,.3,1)}
+.topnav button .ic{display:inline-flex;vertical-align:-3px;margin-right:6px}.topnav button .ic svg{width:16px;height:16px}
+.topnav button.on{background:var(--hero);border-color:var(--hero);color:var(--gold-bright);transform:scale(1.05);
+  box-shadow:0 6px 16px rgba(33,29,23,.25)}
+.topnav button:active{transform:scale(.93)}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes heroIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,20px)}}
+@keyframes shineSweep{0%{transform:translateX(-140%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+.hero{animation:heroIn .65s cubic-bezier(.16,1,.3,1) both}
+.hero::after{animation:drift 10s ease-in-out infinite}
+.hero::before{content:"";position:absolute;top:0;bottom:0;width:34%;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(232,184,75,.10),transparent);
+  animation:shineSweep 1.6s cubic-bezier(.16,1,.3,1) .35s 1 both}
+.view-in>*{animation:riseIn .5s cubic-bezier(.16,1,.3,1) both}
+.view-in>*:nth-child(2){animation-delay:.06s}
+.view-in>*:nth-child(3){animation-delay:.12s}
+.view-in>*:nth-child(4){animation-delay:.18s}
+.view-in>*:nth-child(n+5){animation-delay:.24s}
+.item{transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}
+.item:active{transform:scale(.982)}
+.btn{transition:transform .16s cubic-bezier(.16,1,.3,1),background .2s,opacity .2s}
+.btn:active{transform:scale(.94)}
+.seg button{transition:all .3s cubic-bezier(.16,1,.3,1)}
+.seg button.on{transform:scale(1.05)}
+.seg button:active{transform:scale(.93)}
+.sheet{transition:transform .45s cubic-bezier(.16,1,.3,1),opacity .3s}
+.toast{transition:all .4s cubic-bezier(.16,1,.3,1)}
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)!important;
+  box-shadow:0 0 0 3px rgba(201,150,46,.18)}
+.no-motion *,.no-motion *::before,.no-motion *::after{animation:none!important;transition:none!important}
+
+
+/* ===== responsive: 手机网页端 / 平板 / 电脑网页端 ===== */
+.topnav{display:none}
+html,body{max-width:100%;overflow-x:clip}
+img,table{max-width:100%}
+th,td{overflow-wrap:anywhere}
+.hero-money{overflow-wrap:anywhere}
+@media(hover:hover){
+  .btn:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
+  .btn.primary:hover{opacity:.88}
+  .seg button:hover{color:var(--ink)}
+  .seg button.on:hover{color:var(--accent-ink)}
+  .item:hover{border-color:color-mix(in srgb,var(--ink) 22%,var(--line))}
+  .check:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+}
+/* 平板 */
+@media(min-width:641px) and (max-width:899px){
+  .wrap{padding:0 24px}
+  .hero{padding:30px 32px 26px}
+  .hero-grid{grid-template-columns:repeat(4,1fr)}
+  .statgrid{grid-template-columns:repeat(4,1fr)}
+  .card{padding:20px}
+}
+/* 电脑网页端：顶部导航代替底部导航，内容放宽，收益区放大 */
+@media(min-width:900px){
+  body{padding-bottom:48px}
+  .wrap{max-width:1240px;padding:0 32px}
+  .topbar-in{padding:14px 0 8px;gap:14px;flex-wrap:nowrap}
+  .brand{font-size:19px;white-space:nowrap}
+  .brand small{display:inline;margin-left:10px}
+  .topnav{display:flex;gap:6px;padding-top:4px;padding-bottom:12px}
+  .topnav button{border:1px solid transparent;background:transparent;border-radius:999px;
+    padding:8px 18px;min-height:40px;color:var(--muted);font-weight:600;
+    display:inline-flex;align-items:center;gap:7px}
+  .topnav button .ic{font-size:15px;line-height:1}
+  .topnav button:hover{color:var(--ink)}
+  .topnav button.on{background:var(--surface2);border-color:var(--line);color:var(--ink)}
+  .bottomnav{display:none}
+  .hero{padding:36px 40px 30px;margin:24px 0 18px;border-radius:26px}
+  .hero-money{font-size:clamp(72px,7vw,96px)}
+  .hero-money.is-empty{font-size:56px}
+  .hero-grid{gap:20px;margin-top:26px;padding-top:20px}
+  .hero-stat b{font-size:26px}
+  .grid{gap:18px}
+  .card{padding:22px}
+  .section-title{font-size:22px;margin:28px 0 12px}
+  .item{padding:18px 20px}
+  .item h3{font-size:17px}
+  .stat{padding:16px 18px}
+  .handbook{max-width:900px}
+  .sheet{padding:28px 32px 32px}
+  .toast{bottom:28px}
+}
+@media(min-width:1440px){.wrap{max-width:1320px}}
+/* 手机网页端：顶栏两行、平台切换整行、触控目标加大、表单单列 */
+@media(max-width:640px){
+  body{padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .wrap{padding:0 14px}
+  .topbar-in{display:grid;grid-template-columns:1fr auto;
+    grid-template-areas:"brand theme" "plat plat";gap:8px 10px;padding:10px 0}
+  .brand{grid-area:brand;margin-right:0;font-size:16px;min-width:0}
+  .theme-seg{grid-area:theme}
+  .theme-seg button{padding:5px 10px}
+  .plat-seg{grid-area:plat;display:flex}
+  .plat-seg button{flex:1;min-height:42px}
+  .hero{padding:20px 18px 16px;margin:14px 0 12px;border-radius:20px}
+  .hero::after{right:-120px;top:-120px;width:200px;height:200px;
+    background:radial-gradient(circle,rgba(232,184,75,.09),transparent 68%)}
+  .hero-label,.hero-sub{overflow-wrap:break-word}
+  .hero-money{font-size:clamp(44px,13vw,64px)}
+  .hero-money.is-empty{font-size:clamp(30px,8.5vw,40px);white-space:normal}
+  .hero-grid{gap:12px 10px;margin-top:16px;padding-top:14px}
+  .hero-stat b{font-size:20px}
+  .section-title{font-size:18px;margin:18px 0 8px}
+  .card{padding:16px}
+  .item{padding:14px}
+  .empty{padding:26px 16px}
+  input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{font-size:16px}
+  .btn{min-height:44px}
+  .btn.small{min-height:42px}
+  .btnrow .btn{flex:1 1 auto}
+  .stat{padding:12px 14px}
+  .stat b{font-size:22px}
+  table{font-size:12.5px}
+  th,td{padding:8px 5px;word-break:break-word}
+  .sheet{max-height:94dvh;border-radius:20px 20px 0 0;padding:18px 14px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sheet h2{font-size:18px}
+  .bottomnav-in{max-width:none}
+  .bottomnav button{min-height:52px;font-size:12.5px}
+  .toast{bottom:calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media(max-width:560px){
+  .frow{grid-template-columns:1fr}
+  .frow3{grid-template-columns:1fr 1fr;gap:10px}
+}
+@media(max-width:380px){
+  .brand{font-size:15px}
+  .brand small{letter-spacing:.08em}
+  .theme-seg button{padding:5px 7px;font-size:12px}
+  .hero-grid,.statgrid{grid-template-columns:repeat(2,1fr)}
+  .bottomnav button{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar"><div class="wrap topbar-in">
+  <div class="brand serif"><svg class="crown-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 18h18l-1.2-9.2-4.6 3.9L12 5.4l-3.2 7.3-4.6-3.9L3 18zm0 2h18v1.6H3V20z"/><circle cx="3.4" cy="6.4" r="1.7" fill="currentColor"/><circle cx="12" cy="3.6" r="1.7" fill="currentColor"/><circle cx="20.6" cy="6.4" r="1.7" fill="currentColor"/></svg> 世界最强工作台</div>
+  <div class="seg plat-seg" role="tablist" aria-label="平台">
+    <button id="plat-wechat" onclick="setPlatform('wechat')">公众号</button>
+    <button id="plat-toutiao" onclick="setPlatform('toutiao')">今日头条</button>
+  </div>
+  <button class="gear" onclick="openSettings()" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button>
+</div><nav class="wrap topnav" id="topnav" aria-label="主导航"></nav></header>
+
+<main class="wrap">
+  <section class="hero" id="hero" aria-label="收益总览"></section>
+  <div id="view"></div>
+</main>
+
+
+
+<div class="sheet-bg" id="sheetBg" onclick="closeEditor()"></div>
+<section class="sheet" id="sheet" aria-label="编辑">
+  <button class="close" onclick="closeEditor()" aria-label="关闭">✕</button>
+  <div class="sheet-in" id="sheetIn"></div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+"use strict";
+/* ---------- state ---------- */
+var KEY = "zuizhi-workbench-friend-v1";
+var W_STATUS = ["选题","大纲","初稿","待发布","已发布","已复盘"];
+var T_STATUS = ["待写","待发布","已排期","已发布","已复盘"];
+var T_FORMATS = ["微头条","图文文章","竖屏视频"];
+var W_CHECK = ["排版富文本已复制并粘贴进公众号编辑器","21:9 主封面和 1:1 方封面已上传","文章内图已在编辑器里逐张上传替换","摘要已填写","已勾选平台 AI 内容声明，文末有 AI 辅助创作小字","虚构故事已标明，人物化名，不冒充亲身经历","已用手机预览看过一遍（封面、标题、图片、落款）","已存入草稿箱，等确认后再发表/群发"];
+var T_CHECK = ["内容是自己真实做过/验证过的，没编经历和收入","关键数据有出处，数据好坏都晒","标题/首句具体、带数字、说清读者收益","无标题党、震惊体、夸大收益、虚假承诺","开头 3 句点明问题和结论","正文短句、清单式，步骤可照做","赚钱只讲方法与风险，不保证收入","结尾留一个具体问题引导评论","话题标签 1–3 个","已去 AI 味，正文标注【AI辅助创作】","作品声明选「引用AI」；原创/首发符合条件才勾","配图无版权风险，封面字 ≤12 字，不盗图","不碰政治敏感 / 医疗功效 / 金融荐股 / 虚假广告","发布时间避开整点，不在凌晨发","发布后把链接和标题记回工作台"];
+
+function blank(){return {
+  theme:"auto", platform:"wechat", tab:"board",
+  profile:{wName:"",wNiche:"",wPersona:"",wStyle:"",tName:"",tNiche:"",tPersona:"",tStyle:""},
+  articles:[], posts:[], experiments:[]
+};}
+var S;
+try{ S = JSON.parse(localStorage.getItem(KEY)) || blank(); }catch(e){ S = blank(); }
+if(!S.profile) S = blank();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("保存失败：浏览器存储空间不足，先导出备份"); } }
+function safeLink(u){ u=String(u||"").trim(); return /^https?:\/\//i.test(u)?u:""; }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : null; }
+function fmtInt(n){ return n==null ? "未获取" : Math.round(n).toLocaleString("zh-CN"); }
+function fmtMoney(n){ return n==null ? "未获取" : "¥" + n.toFixed(2); }
+function sumOf(list,key){ var t=0,c=0; list.forEach(function(x){ var v=num(x[key]); if(v!=null){t+=v;c++;} }); return {total:c?t:null,count:c}; }
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("show");},2600); }
+function copyText(text,msg){
+  function done(){ toast(msg||"已复制"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,function(){fallback();}); }
+  else fallback();
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand("copy");done();}catch(e){toast("复制失败，请长按手动复制");} ta.remove(); }
+}
+
+/* ---------- theme / platform / tabs ---------- */
+var mq = window.matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(){
+  var dark = S.theme==="dark" || (S.theme==="auto" && mq.matches);
+  document.documentElement.setAttribute("data-theme", dark?"dark":"light");
+  document.querySelectorAll("[data-theme-btn]").forEach(function(b){ b.classList.toggle("on", b.dataset.themeBtn===S.theme); });
+}
+mq.addEventListener && mq.addEventListener("change", applyTheme);
+function setTheme(t){ S.theme=t; save(); applyTheme(); }
+function setPlatform(p){ S.platform=p; if(S.tab==="handbook"&&p==="wechat")S.tab="board"; save(); render(); }
+function setTab(t){ S.tab=t; save(); render(); window.scrollTo({top:0}); }
+
+var ICONS = {
+  board:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg>',
+  review:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z"/></svg>',
+  profile:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.3V21h3.7L17.9 9.8l-3.7-3.7L3 17.3zM20.7 7.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7 1.9-1.7z"/></svg>',
+  handbook:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h10V7H7zm0 4v2h10v-2H7zm0 4v2h7v-2H7z"/></svg>'
+};
+var TABS = {
+  wechat:[["board",ICONS.board,"流水线"],["review",ICONS.review,"复盘"],["profile",ICONS.profile,"账号文风"],["handbook",ICONS.handbook,"运营手册"]],
+  toutiao:[["board",ICONS.board,"头条流水线"],["review",ICONS.review,"头条复盘"],["profile",ICONS.profile,"账号文风"],["handbook",ICONS.handbook,"运营手册"]]
+};
+
+/* ---------- hero (earnings first) ---------- */
+function heroHTML(){
+  var isW = S.platform==="wechat";
+  var list = isW ? S.articles : S.posts;
+  var inc = sumOf(list,"income");
+  var reads = sumOf(list,"reads");
+  var fans = sumOf(list,"followers");
+  var pub = list.filter(function(x){return x.status==="已发布"||x.status==="已复盘";}).length;
+  var other = sumOf(isW?S.posts:S.articles,"income");
+  var money = inc.total==null
+    ? '<div class="hero-money is-empty">还没录入收益</div>'
+    : '<div class="hero-money"><span class="yuan">¥</span><span class="count" data-count="'+inc.total+'">0.00</span></div>';
+  var name = isW ? (S.profile.wName||"我的公众号") : (S.profile.tName||"我的头条号");
+  return '<div class="hero-label">'+esc(name)+' · '+(isW?"公众号":"今日头条")+'已录入收益</div>'+money
+    +'<div class="hero-sub">已录入 '+inc.count+' / '+list.length+' 条的收益，未录入的不估算、不拿累计数冒充单日数。'
+    +(other.total!=null ? '　'+(isW?"头条":"公众号")+'已录入 '+fmtMoney(other.total)+'。' : '')+'</div>'
+    +'<div class="hero-grid">'
+    + stat(reads.total==null?"未获取":fmtInt(reads.total),"已录入总阅读")
+    + stat(fans.total==null?"未获取":fmtInt(fans.total),"已录入新增关注")
+    + stat(pub+" / "+list.length, isW?"已发 / 文章总数":"已发 / 条目总数")
+    + stat(inc.count?fmtMoney(inc.total/inc.count):"未获取","单条平均收益")
+    +'</div>';
+  function stat(v,l){ return '<div class="hero-stat"><b>'+v+'</b><span>'+l+'</span></div>'; }
+}
+
+/* ---------- board ---------- */
+function pipeHTML(list,statuses){
+  return '<div class="pipe">'+statuses.map(function(st){
+    var n=list.filter(function(x){return x.status===st;}).length;
+    return '<span>'+st+' <b>'+n+'</b></span>';
+  }).join("")+'</div>';
+}
+function itemCard(x,isW){
+  var meta=[];
+  if(!isW && x.format) meta.push(esc(x.format));
+  if(x.theme) meta.push("选题："+esc(x.theme));
+  if(x.slot) meta.push("排期 "+esc(x.slot));
+  if(x.publishAt) meta.push("发布 "+esc(x.publishAt.replace("T"," ")));
+  var reads=num(x.reads), inc=num(x.income);
+  if(!isW){ var imp=num(x.impressions);
+    if(imp!=null) meta.push("展现 <b>"+fmtInt(imp)+"</b>");
+    if(imp&&reads!=null) meta.push("阅读÷展现 <b>"+(reads/imp*100).toFixed(1)+"%</b>");
+  }
+  if(reads!=null) meta.push("阅读 <b>"+fmtInt(reads)+"</b>");
+  if(inc!=null) meta.push('<span class="money">'+fmtMoney(inc)+'</span>');
+  var cls = x.status==="已复盘"?"tag rev":(x.status==="已发布"?"tag pub":"tag");
+  return '<article class="item"><div class="item-top"><h3>'+esc(x.title||"（未命名）")+'</h3>'
+    +'<span class="'+cls+'">'+esc(x.status)+'</span></div>'
+    +(meta.length?'<div class="item-meta">'+meta.join("")+'</div>':"")
+    +'<div class="btnrow"><button class="btn small primary" onclick="openEditor(\''+esc(x.id)+'\')">打开编辑</button>'
+    +'<button class="btn small" onclick="copyBody(\''+esc(x.id)+'\')">复制正文</button>'
+    +(safeLink(x.link)?'<a class="btn small" href="'+esc(safeLink(x.link))+'" target="_blank" rel="noopener">打开链接</a>':"")
+    +'</div></article>';
+}
+function boardHTML(){
+  var isW=S.platform==="wechat", list=isW?S.articles:S.posts;
+  var sorted=list.slice().sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
+  var h='<h2 class="section-title serif">'+(isW?"文章流水线":"头条内容流水线")
+    +'<small>'+(isW?"选题 → 大纲 → 初稿 → 待发布 → 已发布 → 已复盘":"待写 → 待发布 → 已排期 → 已发布 → 已复盘")+'</small></h2>'
+    +pipeHTML(list,isW?W_STATUS:T_STATUS)
+    +'<div class="grid two"><div>'
+    +(sorted.length? sorted.map(function(x){return itemCard(x,isW);}).join("")
+      : '<div class="empty"><b>还是空的，从第一条开始</b>点「新建」写下你的第一篇。写好的内容复制到'+(isW?"公众号":"头条")+'后台自己发布，发布后把链接和数据填回来复盘。</div>')
+    +'</div><aside>'
+    +'<div class="card"><h2 class="serif">新建'+(isW?"文章":"头条条目")+'</h2>'
+    +'<p class="desc">'+(isW?"先定选题：人物身份 + 具体利益冲突 + 金额 + 一句有冲突的话。":"每条先想清一句话：读者看完能得到什么。")+'</p>'
+    +'<label class="f"><span>'+(isW?"选题 / 暂定标题":"主题 / 暂定标题")+'</span><input type="text" id="newTitle" placeholder="'+(isW?"例：夫妻攒钱三年，丈夫瞒着借出十八万":"例：装 AI 技能前先查 3 件事")+'"></label>'
+    +(isW?"":'<label class="f"><span>形式</span><select id="newFormat">'+T_FORMATS.map(function(f){return "<option>"+f+"</option>";}).join("")+'</select></label>')
+    +'<button class="btn primary" style="width:100%" onclick="createItem()">＋ 新建并打开编辑</button></div>'
+    +'<div class="card" style="margin-top:14px"><h2 class="serif">AI 帮写（复制提示词）</h2>'
+    +'<p class="desc">这个网页不直连你的账号、也不自带 AI。点下面按钮复制提示词，粘到豆包 / DeepSeek / Kimi 等任意 AI 里用，结果再贴回来。</p>'
+    +'<div class="btnrow" style="margin-top:0">'
+    +'<button class="btn small" onclick="copyPrompt(\'topic\')">选题提示词</button>'
+    +'<button class="btn small" onclick="copyPrompt(\'title\')">标题提示词</button>'
+    +'<button class="btn small" onclick="copyPrompt(\'draft\')">初稿提示词</button>'
+    +'<button class="btn small" onclick="copyPrompt(\'deai\')">去AI味提示词</button>'
+    +'</div></div>'
+    +'<div class="note" style="margin-top:14px"><b>数据存在哪：</b>保存在这台设备的浏览器里，不上传、不带任何人的旧数据。换手机/电脑前，先到「账号文风」页导出备份，再在新设备导入。</div>'
+    +'</aside></div>';
+  return h;
+}
+function createItem(){
+  var title=document.getElementById("newTitle").value.trim();
+  var isW=S.platform==="wechat";
+  var x={id:uid(),title:title,theme:"",status:isW?"选题":"待写",body:"",link:"",publishAt:"",
+    reads:"",shares:"",likes:"",comments:"",followers:"",income:"",checks:{},updatedAt:Date.now()};
+  if(!isW){ x.format=document.getElementById("newFormat").value; x.slot=""; x.hashtags=""; x.coverText=""; x.impressions=""; x.completion=""; }
+  (isW?S.articles:S.posts).unshift(x); save(); render(); openEditor(x.id);
+}
+function findItem(id){ return S.articles.concat(S.posts).filter(function(x){return x.id===id;})[0]; }
+function copyBody(id){ var x=findItem(id); if(!x)return;
+  var t=(x.title?x.title+"\n\n":"")+(x.body||"")+((x.hashtags)?"\n\n"+x.hashtags:"");
+  if(!t.trim()){toast("正文还是空的，先写点内容");return;} copyText(t,"标题+正文已复制，去后台粘贴发布"); }
+
+/* ---------- AI prompts ---------- */
+function copyPrompt(kind){
+  var p=S.profile, isW=S.platform==="wechat";
+  var acct="账号："+((isW?p.wName:p.tName)||"（未填）")+"；领域："+((isW?p.wNiche:p.tNiche)||"（未填）")
+    +"；人设："+((isW?p.wPersona:p.tPersona)||"（未填）")+"；文风："+((isW?p.wStyle:p.tStyle)||"（未填）");
+  var map={
+    topic:"你是我的内容选题助手。"+acct+"\n请给我 10 个"+(isW?"公众号文章":"今日头条")+"选题。每个选题写清：①暂定标题（具体、带数字或金额）②一句话说清读者看完得到什么 ③冲突或看点在哪。不要标题党、不要震惊体、不要夸大收益。",
+    title:"你是我的标题助手。"+acct+"\n我会发你一篇文章的主题和正文要点，请给 8 个候选标题并推荐 1 个。要求：具体、带数字或金额、说清读者收益；标题承诺的冲突正文必须能兑现；不要震惊体和虚假承诺。我的主题是：（在这里填）",
+    draft:"你是我的写作助手。"+acct+"\n请按这个选题写一篇"+(isW?"1200 字左右的公众号文章，分小标题，结尾留一个具体问题引导评论":"头条内容：开头 3 句点明问题和结论，短句、清单式，步骤可照做，结尾留一个具体问题")+"。只写真实可验证的内容，不编经历、不编收入；赚钱只讲方法与风险，不保证收益。选题是：（在这里填）",
+    deai:"请帮我把下面这段文字改得像真人写的：删掉套话和排比，换成具体细节和短句，保留原意和所有数字，不新增事实。改完只输出正文。\n\n（把正文粘在这里）"
+  };
+  copyText(map[kind],"提示词已复制，粘到豆包/DeepSeek/Kimi 里用");
+}
+
+/* ---------- editor ---------- */
+var editingId=null;
+function field(label,inner){ return '<label class="f"><span>'+label+'</span>'+inner+'</label>'; }
+function inp(key,val,ph,type){ return '<input type="'+(type||"text")+'" data-k="'+key+'" value="'+esc(val||"")+'" placeholder="'+(ph||"")+'">'; }
+function openEditor(id){
+  var x=findItem(id); if(!x)return; editingId=id;
+  var isW=S.articles.indexOf(x)>=0;
+  var statuses=isW?W_STATUS:T_STATUS, checks=isW?W_CHECK:T_CHECK;
+  var h='<h2 class="serif">'+esc(x.title||"未命名")+'</h2>'
+    +'<p class="desc" style="color:var(--muted);font-size:13px;margin:2px 0 16px">'+(isW?"公众号文章":"今日头条 · "+esc(x.format||""))+' · 改完点保存</p>'
+    +field("标题",inp("title",x.title,"具体、带数字或金额，说清读者收益"))
+    +'<div class="frow">'+field("选题 / 主题",inp("theme",x.theme,"一句话：读者得到什么"))
+    +field("状态",'<select data-k="status">'+statuses.map(function(s){return '<option'+(s===x.status?" selected":"")+'>'+s+'</option>';}).join("")+'</select>')+'</div>'
+    +(isW?"":'<div class="frow">'+field("形式",'<select data-k="format">'+T_FORMATS.map(function(f){return '<option'+(f===x.format?" selected":"")+'>'+f+'</option>';}).join("")+'</select>')
+      +field("排期时段",inp("slot",x.slot,"例：今天 20:17"))+'</div>'
+      +'<div class="frow">'+field("封面文字 <i>≤12 字</i>",inp("coverText",x.coverText,""))
+      +field("话题标签 <i>1–3 个</i>",inp("hashtags",x.hashtags,"#副业# #AI工具#"))+'</div>')
+    +field("正文",'<textarea class="body" data-k="body" placeholder="在这里写正文。写好后点「复制标题+正文」，粘到'+(isW?"公众号":"头条")+'后台发布。">'+esc(x.body||"")+'</textarea>')
+    +'<div class="frow">'+field("发布时间",inp("publishAt",x.publishAt,"","datetime-local"))
+    +field("发布链接",inp("link",x.link,"发布后把链接贴回来"))+'</div>'
+    +'<h3 class="serif" style="margin:18px 0 10px">数据复盘 <small style="color:var(--muted);font-weight:400;font-size:12px">查不到的留空，页面显示「未获取」，不要编、不要用累计数冒充单日数</small></h3>'
+    +'<div class="frow3">'
+    +(isW?"":field("展现",inp("impressions",x.impressions,"","number"))+field("完读率 %",inp("completion",x.completion,"","number")))
+    +field("阅读",inp("reads",x.reads,"","number"))
+    +field("点赞",inp("likes",x.likes,"","number"))
+    +field("评论",inp("comments",x.comments,"","number"))
+    +field("转发/分享",inp("shares",x.shares,"","number"))
+    +field("新增关注",inp("followers",x.followers,"","number"))
+    +field("收益 ¥",inp("income",x.income,"","number"))
+    +'</div>'
+    +'<h3 class="serif" style="margin:18px 0 10px">发布前清单</h3><div id="checklist">'
+    +checks.map(function(c,i){
+        var done=x.checks&&x.checks[i];
+        return '<button type="button" class="check'+(done?" done":"")+'" data-check="'+i+'" onclick="toggleCheck(this)"><span class="box">✓</span><span class="txt">'+esc(c)+'</span></button>';
+      }).join("")
+    +'</div>'
+    +'<div class="btnrow"><button class="btn primary" onclick="saveEditor()">保存</button>'
+    +'<button class="btn" onclick="saveEditor(true)">保存并复制标题+正文</button>'
+    +'<button class="btn danger" onclick="deleteItem()">删除这条</button></div>';
+  document.getElementById("sheetIn").innerHTML=h;
+  document.getElementById("sheet").classList.add("open");
+  document.getElementById("sheetBg").classList.add("open");
+}
+function toggleCheck(btn){ btn.classList.toggle("done"); }
+function collectEditor(){
+  var x=findItem(editingId); if(!x)return null;
+  document.querySelectorAll("#sheetIn [data-k]").forEach(function(el){ x[el.dataset.k]=el.value; });
+  x.checks={};
+  document.querySelectorAll("#sheetIn [data-check]").forEach(function(b){ if(b.classList.contains("done")) x.checks[b.dataset.check]=1; });
+  x.link=safeLink(x.link); x.updatedAt=Date.now(); return x;
+}
+function saveEditor(andCopy){
+  var x=collectEditor(); if(!x)return; save(); closeEditor(); render(); toast("已保存");
+  if(andCopy) copyBody(x.id);
+}
+function deleteItem(){
+  var x=collectEditor(); if(!x)return;
+  if(!confirmDelete(x.title)) return;
+  S.articles=S.articles.filter(function(a){return a.id!==x.id;});
+  S.posts=S.posts.filter(function(a){return a.id!==x.id;});
+  save(); closeEditor(); render(); toast("已删除");
+}
+var _confirmArm=null;
+function confirmDelete(title){
+  if(_confirmArm===editingId){ _confirmArm=null; return true; }
+  _confirmArm=editingId; toast("再点一次「删除这条」确认删除《"+(title||"未命名")+"》");
+  setTimeout(function(){_confirmArm=null;},4000); return false;
+}
+function closeEditor(){
+  document.getElementById("sheet").classList.remove("open");
+  document.getElementById("sheetBg").classList.remove("open");
+  editingId=null;
+}
+
+/* ---------- review ---------- */
+function reviewHTML(){
+  var isW=S.platform==="wechat", list=isW?S.articles:S.posts;
+  var inc=sumOf(list,"income"),reads=sumOf(list,"reads"),fans=sumOf(list,"followers"),
+      comments=sumOf(list,"comments"),likes=sumOf(list,"likes"),shares=sumOf(list,"shares");
+  var withReads=list.filter(function(x){return num(x.reads)!=null;})
+    .sort(function(a,b){return num(b.reads)-num(a.reads);});
+  var best=withReads[0], worst=withReads[withReads.length-1];
+  function statCard(v,l,money){return '<div class="stat"><b class="'+(money?"money":"")+'">'+v+'</b><span>'+l+'</span></div>';}
+  var h='<h2 class="section-title serif">'+(isW?"公众号复盘":"头条复盘")+'<small>只统计已录入的数据，留空=未获取</small></h2>'
+    +'<div class="statgrid">'
+    +statCard(inc.total==null?"未获取":fmtMoney(inc.total),"已录入收益（"+inc.count+"/"+list.length+" 条）",1)
+    +statCard(reads.total==null?"未获取":fmtInt(reads.total),"总阅读")
+    +statCard(fans.total==null?"未获取":fmtInt(fans.total),"新增关注")
+    +statCard(comments.total==null?"未获取":fmtInt(comments.total),"总评论")
+    +statCard(likes.total==null?"未获取":fmtInt(likes.total),"总点赞")
+    +statCard(shares.total==null?"未获取":fmtInt(shares.total),"总转发/分享")
+    +statCard(list.filter(function(x){return x.status==="已发布"||x.status==="已复盘";}).length,"已发布条数")
+    +statCard(reads.count?fmtInt(reads.total/reads.count):"未获取","单条平均阅读")
+    +'</div>';
+  if(best&&worst&&best!==worst){
+    h+='<div class="card" style="margin-top:14px"><h2 class="serif">最好 vs 最差（按阅读）</h2>'
+      +'<p class="desc">对比选题、标题、发布时间和开头，找差异，别凭感觉。</p>'
+      +'<table><tr><th></th><th>最好</th><th>最差</th></tr>'
+      +row("标题",best.title,worst.title)+row("选题",best.theme,worst.theme)
+      +row("发布时间",(best.publishAt||"").replace("T"," "),(worst.publishAt||"").replace("T"," "))
+      +row("阅读",fmtInt(num(best.reads)),fmtInt(num(worst.reads)))
+      +row("收益",fmtMoney(num(best.income)),fmtMoney(num(worst.income)))
+      +'</table></div>';
+    function row(l,a,b){return "<tr><td>"+l+"</td><td>"+esc(a||"未获取")+"</td><td>"+esc(b||"未获取")+"</td></tr>";}
+  } else {
+    h+='<div class="empty" style="margin-top:14px"><b>数据还不够对比</b>至少给 2 条已发布内容填上阅读数，这里会自动排出最好和最差。</div>';
+  }
+  h+='<div class="grid two" style="margin-top:14px"><div class="card"><h2 class="serif">按规则诊断</h2>'
+    +'<p class="desc">每天只改一个变量，改完记进右边实验日志，第二天回填结果。</p>'
+    +rule("展现低","选题 / 标题的问题：换更具体的冲突和数字。")
+    +rule("阅读÷展现低","封面 / 标题的问题：封面字更短，标题收益更明确。")
+    +rule("完读率低","开头 / 结构的问题：前 3 句给结论，短句分段。")
+    +rule("评论少","结尾问题的问题：留具体二选一，让读者答自己的情况。")
+    +'</div><div class="card"><h2 class="serif">实验日志</h2>'
+    +'<p class="desc">一次只改一个变量：日期、改什么、改前数据、改后数据。</p>'
+    +field("日期",'<input type="date" id="expDate">')
+    +field("今天改什么（只改一个）",'<input type="text" id="expChange" placeholder="例：结尾改成二选一提问">')
+    +'<div class="frow">'+field("改前数据",'<input type="text" id="expBefore" placeholder="例：阅读÷展现 4.5%">')
+    +field("改后数据",'<input type="text" id="expAfter" placeholder="第二天回填">')+'</div>'
+    +'<button class="btn primary" onclick="addExperiment()">记一条实验</button>'
+    +(S.experiments.length?'<table style="margin-top:14px"><tr><th>日期</th><th>改动</th><th>改前 → 改后</th><th></th></tr>'
+      +S.experiments.map(function(e){return "<tr><td>"+esc(e.date)+"</td><td>"+esc(e.change)+"</td><td>"+esc(e.before||"未获取")+" → "+esc(e.after||"待回填")
+        +'</td><td><button class="btn small ghost" onclick="delExperiment(\''+esc(e.id)+'\')" aria-label="删除实验">✕</button></td></tr>';}).join("")+"</table>":"")
+    +'</div></div>';
+  function rule(t,d){return '<div class="rule"><b>'+t+'</b><span>'+d+'</span></div>';}
+  return h;
+}
+function addExperiment(){
+  var change=document.getElementById("expChange").value.trim();
+  if(!change){toast("先写清今天改什么");return;}
+  S.experiments.unshift({id:uid(),date:document.getElementById("expDate").value||new Date().toISOString().slice(0,10),
+    change:change,before:document.getElementById("expBefore").value.trim(),after:document.getElementById("expAfter").value.trim()});
+  save(); render(); toast("实验已记录，明天回填改后数据");
+}
+function delExperiment(id){ S.experiments=S.experiments.filter(function(e){return e.id!==id;}); save(); render(); }
+
+/* ---------- profile + backup ---------- */
+function profileHTML(){
+  var p=S.profile;
+  function pf(label,key,ph,area){
+    return field(label, area
+      ? '<textarea data-p="'+key+'" placeholder="'+ph+'">'+esc(p[key])+'</textarea>'
+      : '<input type="text" data-p="'+key+'" value="'+esc(p[key])+'" placeholder="'+ph+'">');
+  }
+  return '<h2 class="section-title serif">账号文风<small>填你自己的账号，AI 提示词会自动带上这些</small></h2>'
+    +'<div class="grid two"><div class="card"><h2 class="serif">公众号</h2><p class="desc">名称、领域、人设、文风。</p>'
+    +pf("公众号名称","wName","例：我的公众号名")
+    +pf("领域","wNiche","例：情感家庭 / 职场 / 本地生活")
+    +pf("人设","wPersona","例：真实普通人，只讲验证过的方法",1)
+    +pf("文风备注","wStyle","例：短句、口语、结尾留问题",1)
+    +'</div><div class="card"><h2 class="serif">今日头条</h2><p class="desc">名称、领域、人设、文风。</p>'
+    +pf("头条号名称","tName","例：我的头条号名")
+    +pf("领域","tNiche","例：个人成长 / 副业 / AI 工具")
+    +pf("人设","tPersona","例：普通上班族，业余做副业的真实记录",1)
+    +pf("文风备注","tStyle","例：清单式、带数字、晒真实数据",1)
+    +'</div></div>'
+    +'<div class="btnrow"><button class="btn primary" onclick="saveProfile()">保存账号资料</button></div>'
+    +'<div class="card" style="margin-top:16px"><h2 class="serif">备份与换设备</h2>'
+    +'<p class="desc">数据保存在这台设备的浏览器里。导出一个备份文件，换设备时导入，文章、数据、实验日志都在。</p>'
+    +'<div class="btnrow" style="margin-top:0">'
+    +'<button class="btn" onclick="exportData()">⬇ 导出备份</button>'
+    +'<button class="btn" onclick="document.getElementById(\'importFile\').click()">⬆ 导入备份</button>'
+    +'<button class="btn danger" onclick="clearAll(this)">清空全部数据</button>'
+    +'</div></div>'
+    +'<div class="note" style="margin-top:14px"><b>先说清边界：</b>这个网页不能登录你的公众号/头条账号，不能自动发布、不能自动拉数据。流程是：这里写好 → 复制 → 去平台后台粘贴发布 → 回来填链接和数据复盘。收益数字只来自你手动录入，留空显示「未获取」。</div>';
+}
+function saveProfile(){
+  document.querySelectorAll("[data-p]").forEach(function(el){ S.profile[el.dataset.p]=el.value; });
+  save(); render(); toast("账号资料已保存");
+}
+function exportData(){
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="世界最强工作台备份-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000); toast("备份已导出");
+}
+document.getElementById("importFile").addEventListener("change",function(ev){
+  var f=ev.target.files[0]; if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{ var d=JSON.parse(r.result);
+      if(!d||!d.profile||!Array.isArray(d.articles)||!Array.isArray(d.posts)) throw 0;
+      d.articles.forEach(function(x){x.id=uid();x.link=safeLink(x.link);x.checks=x.checks||{};});
+      d.posts.forEach(function(x){x.id=uid();x.link=safeLink(x.link);x.checks=x.checks||{};});
+      d.experiments=Array.isArray(d.experiments)?d.experiments:[];
+      d.experiments.forEach(function(e){e.id=uid();});
+      S=d; save(); function openSettings(){ if(window.AndroidBridge&&AndroidBridge.openSettings) AndroidBridge.openSettings(); else toast("设置在 App 底部导航里"); }
+function countUp(){
+  document.querySelectorAll(".count").forEach(function(el){
+    var target=parseFloat(el.dataset.count); if(!isFinite(target)) return;
+    if(document.documentElement.classList.contains("no-motion")){ el.textContent=target.toFixed(2); return; }
+    var t0=null;
+    function step(ts){ if(!t0)t0=ts; var k=Math.min(1,(ts-t0)/900);
+      var e=1-Math.pow(1-k,3); el.textContent=(target*e).toFixed(2);
+      if(k<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  });
+}
+var _render=render; render=function(){ _render(); countUp(); };
+applyTheme(); render(); toast("备份已导入");
+    }catch(e){ toast("导入失败：这不是工作台备份文件"); }
+  };
+  r.readAsText(f); ev.target.value="";
+});
+var _clearArm=false;
+function clearAll(btn){
+  if(!_clearArm){ _clearArm=true; btn.textContent="再点一次确认清空全部"; 
+    setTimeout(function(){_clearArm=false;render();},4000); return; }
+  var theme=S.theme; S=blank(); S.theme=theme; save(); applyTheme(); render(); toast("已清空，回到全新状态");
+}
+
+/* ---------- handbook ---------- */
+function handbookHTML(){
+  return '<h2 class="section-title serif">运营手册<small>通用版规则，照着做就行</small></h2>'
+  +'<div class="card handbook">'
+  +'<h3>每天节奏</h3><ul>'
+  +'<li>公众号：每天 1 篇，固定时间群发（选你读者活跃的时段，如晚 20:30），草稿提前一天存好。</li>'
+  +'<li>今日头条：微头条 3–5 条 + 图文 1 篇；竖屏视频 30–90 秒，有素材才发，没有就跳过并写明原因。</li>'
+  +'<li>发布窗口参考 7–9 点、12–13 点、19–22 点，错开整点，不在凌晨发。</li>'
+  +'<li>每天固定一个时间复盘昨日数据（建议上午 10:00），只改一个变量。</li></ul>'
+  +'<h3>选题与标题</h3><ul>'
+  +'<li>选题来源：平台热榜、站内搜索下拉词、评论区高频问题、自己的真实经历。</li>'
+  +'<li>每个选题先写一句话：读者看完得到什么。写不清就不发。</li>'
+  +'<li>标题具体、带数字、说清收益；不标题党、不震惊体、不夸大收益、不虚假承诺。</li></ul>'
+  +'<h3>正文</h3><ul>'
+  +'<li>开头 3 句点明问题和结论；短句、清单式，步骤能照做。</li>'
+  +'<li>只讲自己验证过的方法，数据好坏都晒；赚钱只讲方法与风险，不保证收入、不贩卖焦虑。</li>'
+  +'<li>结尾留一个具体问题（最好二选一），让读者能答自己的情况。</li>'
+  +'<li>AI 辅助的内容按平台规则声明：勾选 AI 声明、正文标注【AI辅助创作】；虚构故事标明、人物化名。</li></ul>'
+  +'<h3>发布与互动</h3><ul>'
+  +'<li>发布前逐项过清单：标题错别字、封面（字 ≤12）、话题标签 1–3 个、配图无版权风险。</li>'
+  +'<li>原创/首发符合条件才勾，不符合不勾；取消默认勾选的「配乐」。</li>'
+  +'<li>发布后把链接和标题记回工作台；优质评论 2 小时内回，广告辱骂举报拉黑，不吵架。</li>'
+  +'<li>私信只回咨询类；涉及钱和账号安全的一律不碰，自己核实。</li></ul>'
+  +'<h3>数据纪律</h3><ul>'
+  +'<li>查不到的数据留空，显示「未获取」；禁止编造，禁止用累计数冒充昨日数。</li>'
+  +'<li>每条算「阅读÷展现」；最好和最差对比选题、标题、封面、发布时间、开头。</li>'
+  +'<li>诊断：展现低→选题/标题；阅读比低→封面/标题；完读低→开头/结构；评论少→结尾问题。</li>'
+  +'<li>出现违规提醒、限流、登录失效：立刻暂停发布，先处理账号，再继续。</li></ul>'
+  +'<h3>红线</h3><ul>'
+  +'<li>不碰政治敏感、医疗功效、金融荐股、虚假广告。</li>'
+  +'<li>不盗图、不冒充亲身经历、不编收入截图；不确定的内容先核实再发。</li></ul>'
+  +'</div>';
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.getElementById("plat-wechat").classList.toggle("on",S.platform==="wechat");
+  document.getElementById("plat-toutiao").classList.toggle("on",S.platform==="toutiao");
+  document.getElementById("hero").innerHTML=heroHTML();
+  var navHTML=TABS[S.platform].map(function(t){
+    return '<button class="'+(S.tab===t[0]?"on":"")+'" onclick="setTab(\''+t[0]+'\')"><span class="ic">'+t[1]+'</span>'+t[2]+'</button>';
+  }).join("");
+  var tn=document.getElementById("topnav"); if(tn) tn.innerHTML=navHTML;
+  var v=document.getElementById("view");
+  v.classList.remove("view-in"); void v.offsetWidth; v.classList.add("view-in");
+  v.innerHTML = S.tab==="board"?boardHTML()
+    : S.tab==="review"?reviewHTML()
+    : S.tab==="profile"?profileHTML()
+    : handbookHTML();
+}
+applyTheme(); render();
+</script>
+</body>
+</html>

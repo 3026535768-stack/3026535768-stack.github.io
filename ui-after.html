@@ -359,6 +359,23 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
   .topbar,.card,.item,.stat,.empty,.seg,.topnav button,.gear,.sheet{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
   body::before{display:none}
 }
+
+/* ---- v2.4.1 glass fix: ambient on body, explicit rgba glass ---- */
+body{
+  background:
+    radial-gradient(460px 320px at 92% -2%,rgba(232,184,75,.45),transparent 62%),
+    radial-gradient(440px 360px at -6% 34%,rgba(110,135,170,.40),transparent 62%),
+    radial-gradient(420px 320px at 72% 98%,rgba(201,150,46,.24),transparent 62%),
+    var(--bg);
+  background-attachment:fixed}
+body::before{display:none}
+.topbar{background:rgba(245,246,247,.42)}
+.card,.item,.stat,.empty{background:rgba(255,255,255,.46)}
+.seg,.topnav button,.gear,.pipe span{background:rgba(255,255,255,.42)}
+.hero::before,.hero::after{display:none!important}
+[data-theme="dark"] .topbar{background:rgba(24,24,28,.45)}
+[data-theme="dark"] .card,[data-theme="dark"] .item,[data-theme="dark"] .stat,[data-theme="dark"] .empty{background:rgba(34,34,40,.52)}
+[data-theme="dark"] .seg,[data-theme="dark"] .topnav button,[data-theme="dark"] .gear{background:rgba(40,40,46,.48)}
 </style>
 </head>
 <body>

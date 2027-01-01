@@ -446,6 +446,41 @@ input[type=text],input[type=number],input[type=date],input[type=datetime-local],
   .brand{font-size:18px}
 }
 </style>
+
+<style>
+/* v4.0 performance + all-Android adaptation */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:hidden;max-width:100%}
+body{background-attachment:scroll}
+.card,.item,.stat,.empty,.hero{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card,.item,.stat,.empty{background:rgba(255,252,244,.82)}
+[data-theme="dark"] .card,[data-theme="dark"] .item,[data-theme="dark"] .stat,[data-theme="dark"] .empty{background:rgba(40,34,25,.85)}
+.topbar{backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5)}
+.btn,.gear,.topnav button,.seg button{will-change:auto}
+.wrap{width:100%}
+img,svg{max-width:100%}
+.hero-money{font-size:clamp(34px,10vw,64px);word-break:break-word}
+.hero-money.is-empty{font-size:clamp(26px,7.5vw,40px)}
+@media(max-width:640px){
+  .wrap{padding:0 12px}
+  .topnav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}
+  .topnav button{min-width:0;padding:0 2px;font-size:13px;gap:4px;white-space:nowrap;overflow:hidden}
+  .topnav button svg{width:15px;height:15px}
+  .brand{font-size:17px;white-space:nowrap}
+  .hero{padding:18px 16px 16px}
+  .hero-grid{gap:10px}
+  .hero-stat{padding:10px}
+  .hero-stat b{font-size:19px}
+  body{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+  .pipe span{height:28px;padding:0 10px;font-size:12px}
+}
+@media(max-width:360px){
+  .topnav button{font-size:12px;gap:3px}
+  .topnav button svg{display:none}
+  .brand{font-size:15.5px}
+  .seg button{padding:0 12px;font-size:13px}
+}
+</style>
 </head>
 <body>
 
@@ -974,7 +1009,6 @@ applyTheme(); render();
     if(bar){addEventListener("scroll",function(){bar.classList.toggle("scrolled",scrollY>24);},{passive:true});}
   }
   if(document.readyState!=="loading")init();else document.addEventListener("DOMContentLoaded",init);
-  new MutationObserver(function(){init();}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>

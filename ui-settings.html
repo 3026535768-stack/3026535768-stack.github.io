@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>设置 · 世界最强工作台</title>
+<style>
+:root{--bg:#e4e7ea;--surface:#f5f6f7;--surface2:#d6dade;--ink:#20242a;--muted:#525a63;--line:#c6cbd0;--gold:#c9962e;--gold-bright:#e8b84b;--hero:#211d17;--hero-ink:#f3ead8;--hero-muted:#a99c84;--danger:#9c3828}
+[data-theme="dark"]{--bg:#171512;--surface:#211e1a;--surface2:#2a2621;--ink:#ece5d8;--muted:#a39a89;--line:#38322a;--hero:#100e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;font-size:16px;line-height:1.6;padding:0 16px calc(110px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes shine{from{transform:translateX(-130%) skewX(-18deg)}to{transform:translateX(240%) skewX(-18deg)}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,18px)}}
+.rise{animation:rise .55s cubic-bezier(.16,1,.3,1) both}
+h1{font-size:26px;margin:22px 2px 4px;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:13px;margin:0 2px 16px}
+.hero{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden;margin-bottom:14px;display:flex;gap:16px;align-items:center}
+.hero::after{content:none}
+.hero .crown{color:var(--gold);line-height:1;flex:none;width:56px;height:56px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center}.hero .crown svg{width:30px;height:30px}
+.hero h2{margin:0 0 2px;font-size:19px}
+.hero p{margin:0;color:var(--muted);font-size:13px}
+.hero .ver{display:inline-block;margin-top:8px;padding:3px 11px;border:1px solid var(--gold);border-radius:999px;color:var(--ink);font-size:12.5px;font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(38,34,29,.05),0 8px 24px rgba(38,34,29,.05)}
+.card h3{font-size:12px;letter-spacing:.18em;color:var(--muted);margin:14px 0 6px;font-weight:700}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row b{display:block;font-weight:650}
+.row small{color:var(--muted);font-size:12.5px;display:block}
+.btn{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:9px 18px;font:inherit;font-weight:650;cursor:pointer;transition:transform .15s cubic-bezier(.16,1,.3,1),background .2s;position:relative;overflow:hidden;white-space:nowrap}
+.btn:active{transform:scale(.93)}
+.btn.gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold));border-color:transparent;color:#211d17}
+.btn.gold::after{content:"";position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:shine 1.4s cubic-bezier(.16,1,.3,1) .4s 1 both}
+.btn.danger{color:var(--danger)}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 14px;min-height:44px;border-radius:999px;color:var(--muted);font:inherit;font-weight:600;cursor:pointer;transition:all .25s cubic-bezier(.16,1,.3,1)}
+.seg button.on{background:var(--ink);color:var(--bg);transform:scale(1.04)}
+.switch{width:54px;height:32px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);position:relative;cursor:pointer;transition:background .3s;flex:none;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.switch.on{background:var(--gold)}
+.switch.on::after{transform:translateX(22px)}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--surface2);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.65;margin:8px 0 14px;max-height:300px;overflow:auto}
+.empty{color:var(--muted);font-size:13px;padding:4px 0 14px}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{min-height:48px}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.9}
+.no-motion *,.no-motion *::before,.no-motion *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- v2.3 liquid glass ---- */
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(460px 320px at 92% -2%,rgba(232,184,75,.42),transparent 62%),
+    radial-gradient(440px 360px at -6% 34%,rgba(110,135,170,.38),transparent 62%),
+    radial-gradient(460px 360px at 70% 96%,rgba(201,150,46,.22),transparent 62%);
+  animation:ambientDrift 18s ease-in-out infinite alternate}
+@keyframes ambientDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2.5%,2%,0) scale(1.06)}}
+.card{
+  background:color-mix(in srgb,var(--surface) 50%,transparent);
+  backdrop-filter:blur(18px) saturate(1.7);-webkit-backdrop-filter:blur(18px) saturate(1.7);
+  border:1px solid color-mix(in srgb,#fff 60%,transparent);
+  box-shadow:0 14px 36px rgba(32,36,42,.10),inset 0 1px 0 rgba(255,255,255,.65)}
+.hero{
+  background:
+    radial-gradient(340px 200px at 12% 0%,rgba(255,226,160,.28),transparent 60%),
+    color-mix(in srgb,var(--surface) 48%,transparent);
+  backdrop-filter:blur(18px) saturate(1.7);-webkit-backdrop-filter:blur(18px) saturate(1.7);
+  border:1px solid color-mix(in srgb,#fff 60%,transparent);
+  box-shadow:0 14px 36px rgba(32,36,42,.10),inset 0 1px 0 rgba(255,255,255,.65)}
+.seg,.btn:not(.gold){
+  background:color-mix(in srgb,var(--surface) 46%,transparent);
+  backdrop-filter:blur(14px) saturate(1.7);-webkit-backdrop-filter:blur(14px) saturate(1.7);
+  border:1px solid color-mix(in srgb,#fff 58%,transparent)}
+.btn.gold{box-shadow:0 10px 26px rgba(201,150,46,.38),inset 0 1px 0 rgba(255,255,255,.55)}
+.switch{box-shadow:inset 0 1px 3px rgba(32,36,42,.18)}
+@media(prefers-reduced-transparency:reduce){
+  .card,.hero,.seg,.btn{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
+  body::before{display:none}
+}
+
+/* ---- v2.4.1 glass fix ---- */
+body{
+  background:
+    radial-gradient(460px 320px at 92% -2%,rgba(232,184,75,.45),transparent 62%),
+    radial-gradient(440px 360px at -6% 34%,rgba(110,135,170,.40),transparent 62%),
+    radial-gradient(420px 320px at 72% 98%,rgba(201,150,46,.24),transparent 62%),
+    var(--bg);
+  background-attachment:fixed}
+body::before{display:none}
+.card{background:rgba(255,255,255,.46)}
+.hero{background:radial-gradient(340px 200px at 12% 0%,rgba(255,226,160,.35),transparent 60%),rgba(255,255,255,.42)}
+.seg,.btn:not(.gold){background:rgba(255,255,255,.42)}
+[data-theme="dark"] .card{background:rgba(34,34,40,.52)}
+[data-theme="dark"] .hero{background:rgba(34,34,40,.5)}
+[data-theme="dark"] .seg,[data-theme="dark"] .btn:not(.gold){background:rgba(40,40,46,.48)}
+
+/* ==== v3.0 design system: warm black-gold, aligned type & controls ==== */
+:root{--bg:#efe9db;--surface:#faf6ec;--surface2:#e6ddc9;--ink:#282117;--muted:#6e6049;--line:rgba(122,101,66,.20);--gold:#b8862a;--gold-bright:#e8b84b;--hero:#211b12;--hero-ink:#f4ead3;--hero-muted:#b3a284;--danger:#9c3828}
+[data-theme="dark"]{--bg:#161310;--surface:#221d16;--surface2:#2d261c;--ink:#f0e7d4;--muted:#aa9b7e;--line:rgba(232,184,75,.16);--hero:#100d09}
+body{font-size:15.5px;line-height:1.65;letter-spacing:.01em;
+  background:
+    radial-gradient(520px 340px at 94% -4%,rgba(232,184,75,.38),transparent 62%),
+    radial-gradient(480px 380px at -8% 36%,rgba(201,150,46,.20),transparent 62%),
+    linear-gradient(180deg,#f4efe1 0%,#ece3d0 100%);
+  background-attachment:fixed}
+[data-theme="dark"] body{
+  background:
+    radial-gradient(520px 340px at 94% -4%,rgba(232,184,75,.20),transparent 62%),
+    radial-gradient(480px 380px at -8% 36%,rgba(201,150,46,.10),transparent 62%),
+    linear-gradient(180deg,#1a1611 0%,#120f0c 100%);
+  background-attachment:fixed}
+h1{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:28px;font-weight:700;letter-spacing:.05em;line-height:1.25;margin:24px 2px 4px}
+.sub{font-size:13.5px;line-height:1.6}
+.hero{background:rgba(255,252,244,.55);border:1px solid var(--line);border-radius:18px;padding:20px;gap:16px}
+[data-theme="dark"] .hero{background:rgba(40,34,25,.55)}
+.hero .crown{width:54px;height:54px;border-radius:16px;border:1px solid rgba(184,134,42,.45);background:rgba(232,184,75,.14)}
+.hero .crown svg{width:28px;height:28px}
+.hero h2{font-size:18px;font-weight:700;line-height:1.35}
+.hero p{font-size:13px;line-height:1.55}
+.hero .ver{display:inline-flex;align-items:center;height:26px;padding:0 12px;font-size:12.5px;line-height:1}
+.card{background:rgba(255,252,244,.55);border:1px solid var(--line);border-radius:18px;padding:4px 18px}
+[data-theme="dark"] .card{background:rgba(40,34,25,.55)}
+.card h3{font-size:12px;letter-spacing:.16em;margin:16px 0 4px}
+.row{min-height:66px;padding:12px 0;gap:14px;align-items:center}
+.row .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(232,184,75,.16);border:1px solid rgba(184,134,42,.30);color:var(--gold)}
+.row .ic svg{width:20px;height:20px;display:block}
+.row b{font-size:15.5px;font-weight:650;line-height:1.45}
+.row small{font-size:12.5px;line-height:1.55;margin-top:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;min-height:44px;padding:0 20px;font-size:15px;font-weight:600;line-height:1}
+.seg{align-items:center;padding:3px;background:rgba(255,252,244,.5);border:1px solid var(--line)}
+[data-theme="dark"] .seg{background:rgba(44,37,27,.5)}
+.seg button{display:inline-flex;align-items:center;justify-content:center;height:40px;min-height:40px;padding:0 16px;font-size:14px;font-weight:600;line-height:1}
+.switch{flex:none;align-self:center}
+</style>
+</head>
+<body>
+<h1 class="rise">设置</h1>
+<p class="sub rise" style="animation-delay:.05s">更新、外观、动效和抓取记录都在这里</p>
+
+<section class="hero rise" style="animation-delay:.08s">
+  <div class="crown"><svg class="crown-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 18h18l-1.2-9.2-4.6 3.9L12 5.4l-3.2 7.3-4.6-3.9L3 18zm0 2h18v1.6H3V20z"/><circle cx="3.4" cy="6.4" r="1.7" fill="currentColor"/><circle cx="12" cy="3.6" r="1.7" fill="currentColor"/><circle cx="20.6" cy="6.4" r="1.7" fill="currentColor"/></svg></div><div><h2>世界最强工作台</h2>
+  <p>yundad 专属 · 公众号 + 今日头条双平台</p>
+  <span class="ver" id="ver">版本 v3.0</span></div>
+</section>
+
+<section class="card rise" style="animation-delay:.14s">
+  <h3>版本与更新</h3>
+  <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></span><div class="grow"><b>检查更新</b><small>有新版直接在 App 里下载安装，数据和登录都保留</small></div>
+    <button class="btn gold" onclick="upd(this)">检查更新</button></div>
+</section>
+
+<section class="card rise" style="animation-delay:.2s">
+  <h3>外观与动效</h3>
+  <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span><div class="grow"><b>外观</b><small>工作台和设置页一起变</small></div>
+    <div class="seg" id="themeSeg">
+      <button data-t="auto" onclick="setTheme('auto')">自动</button>
+      <button data-t="light" onclick="setTheme('light')">浅色</button>
+      <button data-t="dark" onclick="setTheme('dark')">深色</button>
+    </div></div>
+  <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14c3-6 5-6 8 0s5 6 8 0"/><path d="M4 8c3-4 5-4 8 0"/></svg></span><div class="grow"><b>动态效果</b><small>页面切换、数字滚动、按钮回弹</small></div>
+    <button class="switch on" id="motionSw" aria-label="动态效果开关" onclick="toggleMotion()"></button></div>
+</section>
+
+<section class="card rise" style="animation-delay:.26s">
+  <h3>抓取记录</h3>
+  <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><div class="grow"><b>后台数据快照</b><small>在公众号 / 头条后台点「抓取本页数据」存到这里</small></div>
+    <button class="btn" onclick="renderSnap()">刷新</button></div>
+  <div id="snapBox"></div>
+  <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><div class="grow"><b>清空抓取记录</b><small>只删快照，不动工作台数据</small></div>
+    <button class="btn danger" onclick="clearSnap(this)">清空</button></div>
+</section>
+
+<section class="card rise" style="animation-delay:.32s">
+  <h3>账号</h3>
+  <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5"/><path d="M13 12h8M18 12v4"/></svg></span><div class="grow"><b>清除后台登录</b><small>公众号和头条都要重新扫码，工作台数据不受影响</small></div>
+    <button class="btn danger" onclick="clearLogin()">清除</button></div>
+  <div class="row"><div class="grow"><b>数据备份</b><small>在工作台「账号文风」页导出 / 导入备份</small></div></div>
+</section>
+
+<p class="foot">查不到的数据显示「未获取」，不编造<br>世界最强工作台 · 为 yundad 而造</p>
+
+<script>
+"use strict";
+var B = window.AndroidBridge || null;
+var mq = window.matchMedia("(prefers-color-scheme: dark)");
+var theme = B ? B.getTheme() : "auto";
+var motion = B ? B.getMotion() : true;
+function applyTheme(){
+  var dark = theme==="dark" || (theme==="auto" && mq.matches);
+  document.documentElement.setAttribute("data-theme", dark?"dark":"light");
+  document.querySelectorAll("#themeSeg button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.t===theme);
+  });
+}
+function setTheme(t){ theme=t; if(B) B.setTheme(t); applyTheme(); }
+function applyMotion(){
+  document.documentElement.classList.toggle("no-motion", !motion);
+  document.getElementById("motionSw").classList.toggle("on", motion);
+}
+function toggleMotion(){ motion=!motion; if(B) B.setMotion(motion); applyMotion(); }
+function upd(btn){ btn.textContent="检查中…"; if(B) B.checkUpdate();
+  setTimeout(function(){ btn.textContent="检查更新"; }, 4000); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function renderSnap(){
+  var data = B ? B.getSnapshots() : "";
+  document.getElementById("snapBox").innerHTML = data
+    ? "<pre>"+esc(data)+"</pre>"
+    : '<p class="empty">暂无记录。先去公众号 / 头条后台登录，打开数据页，点右下角金色按钮抓取。</p>';
+}
+function clearSnap(btn){
+  if(btn.dataset.arm!=="1"){ btn.dataset.arm="1"; btn.textContent="再点一次确认";
+    setTimeout(function(){ btn.dataset.arm=""; btn.textContent="清空"; },3000); return; }
+  if(B) B.clearSnapshots(); btn.dataset.arm=""; btn.textContent="清空"; renderSnap();
+}
+function clearLogin(){ if(B) B.clearLogin(); }
+window.onAppPrefs = function(t,m){ theme=t; motion=m; applyTheme(); applyMotion(); };
+if(B) document.getElementById("ver").textContent = "版本 v" + B.getVersion();
+applyTheme(); applyMotion(); renderSnap();
+</script>
+</body>
+</html>

@@ -376,6 +376,62 @@ body::before{display:none}
 [data-theme="dark"] .topbar{background:rgba(24,24,28,.45)}
 [data-theme="dark"] .card,[data-theme="dark"] .item,[data-theme="dark"] .stat,[data-theme="dark"] .empty{background:rgba(34,34,40,.52)}
 [data-theme="dark"] .seg,[data-theme="dark"] .topnav button,[data-theme="dark"] .gear{background:rgba(40,40,46,.48)}
+
+/* ==== v3.0 design system: warm black-gold, aligned type & controls ==== */
+:root{
+  --bg:#efe9db; --surface:#faf6ec; --surface2:#e6ddc9; --ink:#282117; --muted:#6e6049;
+  --line:rgba(122,101,66,.20); --accent:#2a2318; --accent-ink:#f6eeda;
+  --gold:#b8862a; --gold-bright:#e8b84b; --hero:#211b12; --hero-ink:#f4ead3; --hero-muted:#b3a284;
+}
+[data-theme="dark"]{
+  --bg:#161310; --surface:#221d16; --surface2:#2d261c; --ink:#f0e7d4; --muted:#aa9b7e;
+  --line:rgba(232,184,75,.16); --accent:#f0e7d4; --accent-ink:#211b12; --hero:#100d09;
+}
+body{
+  font-size:15.5px; line-height:1.65; letter-spacing:.01em;
+  background:
+    radial-gradient(520px 340px at 94% -4%,rgba(232,184,75,.38),transparent 62%),
+    radial-gradient(480px 380px at -8% 36%,rgba(201,150,46,.20),transparent 62%),
+    radial-gradient(440px 340px at 74% 102%,rgba(160,110,40,.16),transparent 62%),
+    linear-gradient(180deg,#f4efe1 0%,#ece3d0 100%);
+  background-attachment:fixed}
+[data-theme="dark"] body{
+  background:
+    radial-gradient(520px 340px at 94% -4%,rgba(232,184,75,.20),transparent 62%),
+    radial-gradient(480px 380px at -8% 36%,rgba(201,150,46,.10),transparent 62%),
+    linear-gradient(180deg,#1a1611 0%,#120f0c 100%);
+  background-attachment:fixed}
+/* type scale */
+.brand{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:19px;font-weight:700;letter-spacing:.05em;line-height:1.2}
+.card h2,.section-title{font-size:17px;font-weight:700;letter-spacing:.02em;line-height:1.4}
+.card .desc,.item-meta,.hero-sub{font-size:13px;line-height:1.6}
+.item h3{font-size:15.5px;font-weight:650;line-height:1.5}
+label.f>span{font-size:13px;font-weight:650}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],select,textarea{font-size:15px;line-height:1.55}
+/* alignment: every control same height, centered */
+.topbar-in{min-height:64px;align-items:center;gap:12px;padding:8px 0}
+.topbar{background:rgba(250,246,236,.55);border-bottom:1px solid var(--line)}
+[data-theme="dark"] .topbar{background:rgba(28,23,17,.55)}
+.seg{align-items:center;padding:3px}
+.seg button{display:inline-flex;align-items:center;justify-content:center;height:40px;min-height:40px;padding:0 18px;font-size:14px;font-weight:600;line-height:1}
+.seg.small button{height:36px;min-height:36px;padding:0 14px;font-size:13px}
+.gear{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;flex:none}
+.gear svg{width:20px;height:20px;display:block}
+.topnav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 16px;font-size:14.5px;font-weight:600;line-height:1}
+.topnav button svg{width:18px;height:18px;flex:none;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-height:44px;padding:0 20px;font-size:15px;font-weight:600;line-height:1}
+.btn.small{height:40px;min-height:40px;padding:0 16px;font-size:13.5px}
+.pipe span{display:inline-flex;align-items:center;height:30px;padding:0 12px;font-size:12.5px;line-height:1}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;line-height:1}
+.item-meta{align-items:center}
+.check .box{flex:none}
+.card,.item,.stat,.empty{background:rgba(255,252,244,.55);border:1px solid var(--line)}
+[data-theme="dark"] .card,[data-theme="dark"] .item,[data-theme="dark"] .stat,[data-theme="dark"] .empty{background:rgba(40,34,25,.55)}
+.seg,.topnav button,.gear,.pipe span{background:rgba(255,252,244,.5);border:1px solid var(--line)}
+[data-theme="dark"] .seg,[data-theme="dark"] .topnav button,[data-theme="dark"] .gear{background:rgba(44,37,27,.5)}
+.hero-stat b{font-size:21px;line-height:1.25}
+.hero-stat span{font-size:12px;line-height:1.5}
+.stat b{font-size:25px}
 </style>
 </head>
 <body>

@@ -434,6 +434,18 @@ input[type=text],input[type=number],input[type=date],input[type=datetime-local],
 .stat b{font-size:25px}
 </style>
 <style>@media(max-width:640px){.topnav{display:flex;gap:6px;overflow:visible}.topnav button{flex:1;padding:0 6px;font-size:13.5px;gap:5px;white-space:nowrap}.topnav button svg{width:16px;height:16px}}</style>
+<style>
+/* v3.2 gear alignment: fixed circle, vertically centered with brand */
+.brand{display:flex;align-items:center;gap:9px}
+.brand .crown-svg{width:25px;height:25px;flex:none}
+.gear{width:42px;height:42px;min-width:42px;min-height:42px;padding:0;flex:none;
+  display:grid;place-items:center;align-self:center;justify-self:end}
+.gear svg{width:21px;height:21px;display:block;margin:0}
+@media(max-width:640px){
+  .gear{grid-area:theme}
+  .brand{font-size:18px}
+}
+</style>
 </head>
 <body>
 

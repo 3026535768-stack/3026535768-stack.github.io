@@ -481,6 +481,27 @@ img,svg{max-width:100%}
   .seg button{padding:0 12px;font-size:13px}
 }
 </style>
+
+<style>
+/* v4.1 stability: no blur, no ghosting compositing on Android WebView */
+*,*::before,*::after{animation:none!important}
+.topbar,.card,.item,.stat,.empty,.hero,.seg,.topnav button,.gear,.sheet,.toast{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.thumb{display:none!important}
+.seg button.on,.topnav button.on{background:var(--accent)!important;color:var(--accent-ink)!important}
+.hero{transform:none!important;transition:none!important}
+body{background:linear-gradient(180deg,#f4efe1 0%,#ece3d0 100%)}
+[data-theme="dark"] body{background:linear-gradient(180deg,#1a1611 0%,#120f0c 100%)}
+.topbar{background:rgba(250,246,236,.96)}
+[data-theme="dark"] .topbar{background:rgba(28,23,17,.96)}
+.card,.item,.stat,.empty{background:#faf6ec}
+[data-theme="dark"] .card,[data-theme="dark"] .item,[data-theme="dark"] .stat,[data-theme="dark"] .empty{background:#221d16}
+.seg,.topnav button,.gear,.pipe span{background:#f3ecdc}
+[data-theme="dark"] .seg,[data-theme="dark"] .topnav button,[data-theme="dark"] .gear{background:#2d261c}
+.seg button,.topnav button,.btn,.gear{transition:background .15s,color .15s}
+.btn:active,.topnav button:active,.seg button:active{transform:none}
+.gear:active{transform:none}
+</style>
 </head>
 <body>
 

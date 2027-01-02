@@ -1,1 +1,1 @@
-{"code": 63, "name": "8.9", "notes": "头条登录修复：桌面模式直达官方登录页，表单异常自动切官方页面；含 v8.8 更新进度修复", "apk": "https://3026535768-stack.github.io/workbench.apk.b64", "size": 276579}
+{"code": 64, "name": "8.10", "notes": "头条白屏修复：登录页不再误判后台，加载有遮罩和重新加载，抓取按钮只在后台出现", "apk": "https://3026535768-stack.github.io/workbench.apk.b64", "size": 280675}

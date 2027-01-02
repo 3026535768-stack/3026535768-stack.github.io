@@ -1,1 +1,1 @@
-{"code": 64, "name": "8.10", "notes": "头条白屏修复：登录页不再误判后台，加载有遮罩和重新加载，抓取按钮只在后台出现", "apk": "https://3026535768-stack.github.io/workbench.apk.b64", "size": 280675}
+{"code": 65, "name": "8.11", "notes": "头条登录表单完整修复：手机号、验证码、获取验证码、登录按钮齐全才进登录卡，异常自动切官方登录页完整可用", "apk": "https://3026535768-stack.github.io/workbench.apk.b64", "size": 280675}
